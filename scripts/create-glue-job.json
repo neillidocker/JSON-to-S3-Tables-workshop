@@ -1,0 +1,9 @@
+{
+  "--enable-spark-ui": "true",
+  "--datalake-formats": "iceberg",
+  "--job-language": "python",
+  "--SOURCE_BUCKET": "aws-glue-data",
+  "--SOURCE_PREFIX": "ecommerce_source_file/",
+  "--S3_TABLE_NAMESPACE": "ecommerce",
+  "--conf": "spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions --conf spark.sql.defaultCatalog=s3tablescatalog --conf spark.sql.catalog.s3tablescatalog=org.apache.iceberg.spark.SparkCatalog --conf spark.sql.catalog.s3tablescatalog.type=rest --conf spark.sql.catalog.s3tablescatalog.uri=https://s3tables.cn-north-1.amazonaws.com.cn/iceberg --conf spark.sql.catalog.s3tablescatalog.warehouse=arn:aws-cn:s3tables:cn-north-1:771034635196:bucket/ecommerce-s3tables --conf spark.sql.catalog.s3tablescatalog.rest.sigv4-enabled=true --conf spark.sql.catalog.s3tablescatalog.rest.signing-name=s3tables --conf spark.sql.catalog.s3tablescatalog.rest.signing-region=cn-north-1"
+}
