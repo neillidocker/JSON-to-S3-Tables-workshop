@@ -99,7 +99,8 @@ GROUP BY p.brand
 ORDER BY revenue DESC;
 
 -- 11. Iceberg time travel - query table as of a specific snapshot
--- SELECT * FROM ecommerce.orders FOR SYSTEM_TIME AS OF TIMESTAMP '2025-11-20 00:00:00';
+-- Note: Athena engine v3 uses FOR TIMESTAMP AS OF (FOR SYSTEM_TIME AS OF was v2 syntax)
+-- SELECT * FROM ecommerce.orders FOR TIMESTAMP AS OF TIMESTAMP '2025-11-20 00:00:00';
 
 -- 12. Iceberg metadata: check table snapshots
--- SELECT * FROM ecommerce."orders$snapshots";
+-- SELECT * FROM "ecommerce"."orders$snapshots";

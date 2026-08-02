@@ -73,7 +73,9 @@ def process_orders():
     df.createOrReplaceTempView("tmp_orders")
 
     cols_ddl = ", ".join([f"`{f.name}` {f.dataType.simpleString()}" for f in df.schema.fields])
-    spark.sql(f"CREATE TABLE IF NOT EXISTS {full_table} ({cols_ddl}) USING ICEBERG")
+    # CREATE OR REPLACE (not IF NOT EXISTS) so the table schema always matches
+    # the current source data, even if columns are added/removed between runs.
+    spark.sql(f"CREATE OR REPLACE TABLE {full_table} ({cols_ddl}) USING ICEBERG")
     spark.sql(f"INSERT OVERWRITE {full_table} SELECT * FROM tmp_orders")
 
     written = spark.sql(f"SELECT COUNT(*) AS cnt FROM {full_table}").collect()[0]["cnt"]
@@ -111,7 +113,9 @@ def process_products():
     df.createOrReplaceTempView("tmp_products")
 
     cols_ddl = ", ".join([f"`{f.name}` {f.dataType.simpleString()}" for f in df.schema.fields])
-    spark.sql(f"CREATE TABLE IF NOT EXISTS {full_table} ({cols_ddl}) USING ICEBERG")
+    # CREATE OR REPLACE (not IF NOT EXISTS) so the table schema always matches
+    # the current source data, even if columns are added/removed between runs.
+    spark.sql(f"CREATE OR REPLACE TABLE {full_table} ({cols_ddl}) USING ICEBERG")
     spark.sql(f"INSERT OVERWRITE {full_table} SELECT * FROM tmp_products")
 
     written = spark.sql(f"SELECT COUNT(*) AS cnt FROM {full_table}").collect()[0]["cnt"]

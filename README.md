@@ -111,6 +111,7 @@ Before creating the job, update the two JSON config files with your values.
 ```json
 {
   "--enable-spark-ui": "true",
+  "--spark-event-logs-path": "s3://<your-s3-bucket>/<prefix>/sparkui-logs/",
   "--datalake-formats": "iceberg",
   "--job-language": "python",
   "--SOURCE_BUCKET": "<your-s3-bucket>",
@@ -125,6 +126,7 @@ Parameter explanation:
 | Parameter | Description |
 |---|---|
 | `--enable-spark-ui` | Enables Spark UI for monitoring and debugging |
+| `--spark-event-logs-path` | S3 path where Spark event logs are written — required for `--enable-spark-ui` to take effect |
 | `--datalake-formats` | Tells Glue to load Iceberg JARs into the Spark runtime |
 | `--job-language` | Script language (python) |
 | `--SOURCE_BUCKET` | Custom param: S3 bucket containing source JSON files |
@@ -409,14 +411,15 @@ For **products**:
 ```python
 df.createOrReplaceTempView("tmp_orders")
 cols_ddl = ", ".join([f"`{f.name}` {f.dataType.simpleString()}" for f in df.schema.fields])
-spark.sql(f"CREATE TABLE IF NOT EXISTS {full_table} ({cols_ddl}) USING ICEBERG")
+spark.sql(f"CREATE OR REPLACE TABLE {full_table} ({cols_ddl}) USING ICEBERG")
 spark.sql(f"INSERT OVERWRITE {full_table} SELECT * FROM tmp_orders")
 ```
 
 - Registers the transformed DataFrame as a temporary SQL view
 - Dynamically builds `CREATE TABLE` DDL from the DataFrame schema
 - `USING ICEBERG` tells Spark the table format — the catalog config determines it goes to S3 Tables
-- `INSERT OVERWRITE` replaces all data (idempotent — safe to re-run)
+- `CREATE OR REPLACE TABLE` redefines the table schema on every run so it always matches the current source data, even if columns are added or removed between runs
+- `INSERT OVERWRITE` replaces the table's queryable data with the latest batch — safe to re-run since the source files are full snapshots each time, not incremental deltas. Old Iceberg snapshots aren't deleted immediately, so you can still time-travel to pre-overwrite state until S3 Tables garbage-collects expired snapshots.
 
 Under the hood, Iceberg writes the data as **Parquet files** with Iceberg metadata on top.
 

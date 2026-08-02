@@ -1,7 +1,7 @@
 {
   "Description": "Federated catalog for S3 Tables",
   "FederatedCatalog": {
-    "Identifier": "arn:aws-cn:s3tables:cn-north-1:771034635196:bucket/*",
+    "Identifier": "arn:aws:s3tables:<region>:<account-id>:bucket/*",
     "ConnectionName": "aws:s3tables"
   },
   "CreateDatabaseDefaultPermissions": [

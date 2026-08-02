@@ -1,5 +1,5 @@
 {
   "Name": "glueetl",
-  "ScriptLocation": "s3://aws-glue-data/ecommerce_source_file/script/json-to-s3tables-glue-job.py",
+  "ScriptLocation": "s3://<your-s3-bucket>/<prefix>/script/json-to-s3tables-glue-job.py",
   "PythonVersion": "3"
 }
